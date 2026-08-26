@@ -1,0 +1,21 @@
+{
+  "name": "RS232 Terminal Console V4 (Style 2)",
+  "short_name": "RS232 Style 2",
+  "start_url": "./RS232Terminal(Style 2).html",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

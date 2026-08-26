@@ -1,7 +1,10 @@
-const CACHE_NAME = 'rs232-v4.0.0';
+const CACHE_NAME = 'rs232-v4.1.0';
 const ASSETS_TO_CACHE = [
+    './index.html',
     './RS232Terminal.html',
+    './RS232Terminal(Style 2).html',
     './manifest.json',
+    './manifest-style2.json',
     './icon-192.png',
     './icon-512.png',
     './sw.js'

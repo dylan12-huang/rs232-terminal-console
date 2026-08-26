@@ -3,8 +3,8 @@
 一個純前端、透過瀏覽器 **Web Serial API** 直接與序列埠裝置通訊的 RS232 終端機工具，不需安裝任何軟體。
 A browser-based RS232 terminal that talks to serial devices directly via the **Web Serial API** — no installation required.
 
-🔗 **線上使用 / Live Demo**
-https://dylan12-huang.github.io/rs232-terminal-console/RS232Terminal.html
+🔗 **線上使用 / Live Demo**（會先看到選擇畫面，可挑選要開啟的介面風格 / a chooser page lets you pick a UI style）
+https://dylan12-huang.github.io/rs232-terminal-console/
 
 ---
 
@@ -45,9 +45,12 @@ Live TX/RX log with up to 5000 entries (virtual scrolling for performance). Supp
 
 ## 安裝為桌面 App（PWA）/ Install as a Desktop App (PWA)
 
-1. 用 Chrome 或 Edge 開啟上方的線上連結 / Open the live demo link above in Chrome or Edge
+1. 用 Chrome 或 Edge 開啟上方的線上連結，在選擇畫面挑一種介面風格 / Open the live demo link above in Chrome or Edge, and pick a UI style on the chooser page
 2. 點網址列右側的安裝圖示（或瀏覽器選單 →「安裝應用程式」）/ Click the install icon in the address bar (or browser menu → "Install app")
 3. 完成後桌面會出現獨立的應用程式圖示 / A standalone app icon will appear on your desktop
+
+兩種風格各自有獨立的安裝身份，可以同時安裝、互不影響。
+Each style has its own installable identity — both can be installed side by side without conflicting.
 
 **更新方式 / Updating**：工具更新後，只要**完全關閉並重新開啟**應用程式（不是切換分頁），瀏覽器會自動偵測並套用新版本，不需要移除重裝。
 After the tool is updated, simply **fully close and reopen** the app (not just switch tabs) — the browser automatically detects and applies the new version. No need to uninstall and reinstall.
@@ -73,5 +76,5 @@ For a detailed walkthrough, see: [`RS232Terminal_使用教學.pptx`](./RS232Term
 
 ## 意見回饋 / Feedback
 
-有問題或建議歡迎到 [Discussions](../../discussions) 留言，或用 [Issues](../../issues) 回報問題。
-Feel free to leave feedback in [Discussions](../../discussions), or report issues via [Issues](../../issues).
+有問題或建議歡迎到 [Discussions](https://github.com/dylan12-huang/rs232-terminal-console/discussions) 留言，或用 [Issues](https://github.com/dylan12-huang/rs232-terminal-console/issues) 回報問題。
+Feel free to leave feedback in [Discussions](https://github.com/dylan12-huang/rs232-terminal-console/discussions), or report issues via [Issues](https://github.com/dylan12-huang/rs232-terminal-console/issues).
