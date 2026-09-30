@@ -2638,7 +2638,8 @@
 
 
         /* ── Plotter Context Menu ───────────────────────────── */
-        #plotterContextMenu {
+        #plotterContextMenu,
+        #logContextMenu {
             position: fixed;
             z-index: 9000;
             background: var(--bg2);
@@ -2653,7 +2654,8 @@
             animation: fadeIn 0.1s;
         }
 
-            #plotterContextMenu.active {
+            #plotterContextMenu.active,
+            #logContextMenu.active {
                 display: block;
             }
 
@@ -2707,6 +2709,26 @@
             background: var(--border);
             margin: 3px 0;
         }
+
+        /* ── Log 右鍵選單（儲存 / 清除）──────────────────────
+           外觀沿用上方 Plotter 選單，但改用 absolute 並放在 logPanel 內：
+           ‧ logPanel 會被搬進 PiP 視窗，選單放在裡面才會跟著走
+           ‧ .right-col 的 container-type 帶有 layout containment，內部 fixed 不再以視窗為基準 */
+        #logContextMenu {
+            position: absolute;
+            z-index: 600;
+            min-width: 170px;
+        }
+
+        .ctx-item.disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+            .ctx-item.disabled:hover {
+                background: transparent;
+                color: var(--txt0);
+            }
 
         /* TOOLTIPS & FOOTER */
         .log-footer {
@@ -3446,6 +3468,19 @@
                         </div>
                         <div class="pd-body" id="pdBody"></div>
                         <div class="pd-chk-bar" id="pdChkBar"></div>
+                    </div>
+
+                    <!-- ── Log 右鍵選單（儲存 / 清除）：放在 logPanel 內，彈出 PiP 視窗時才會跟著面板一起搬過去 ── -->
+                    <div id="logContextMenu">
+                        <div id="logCtxSave" class="ctx-item">
+                            <span class="ctx-item-icon">💾</span>
+                            <span class="ctx-item-label">Save Log (CSV)</span>
+                        </div>
+                        <div class="ctx-sep"></div>
+                        <div id="logCtxClear" class="ctx-item">
+                            <span class="ctx-item-icon">🗑️</span>
+                            <span class="ctx-item-label">Clear Log</span>
+                        </div>
                     </div>
 
                     <div class="log-footer">
@@ -7418,6 +7453,80 @@
             URL.revokeObjectURL(url);
         }
         document.getElementById('saveLog').addEventListener('click', () => { saveLog(getActiveData(), displayFormat); });
+
+        // ── Log 右鍵選單：只保留「儲存 / 清除」兩項 ──────────────────
+        // 動作直接觸發面板內既有的 #saveLog / #clearLog 按鈕，不重複實作邏輯。
+        // 面板可能被搬進 PiP 視窗（另一個 document），所以：
+        //  ‧ 用 logPanel.querySelector 找按鈕（document.getElementById 在 PiP 時找不到）
+        //  ‧ 點外面 / Esc 的監聽綁在「面板當下所在的 document」，關閉時再移除
+        (function () {
+            const menu = document.getElementById('logContextMenu');
+            const itemSave = document.getElementById('logCtxSave');
+            const itemClear = document.getElementById('logCtxClear');
+            let menuWin = null; // 選單開啟期間，面板所在的視窗（主視窗或 PiP 視窗）
+
+            function onOutsideDown(e) { if (!menu.contains(e.target)) closeMenu(); }
+            function onKeyDown(e) { if (e.key === 'Escape') closeMenu(); }
+
+            function closeMenu() {
+                menu.classList.remove('active');
+                if (menuWin) {
+                    menuWin.document.removeEventListener('mousedown', onOutsideDown, true);
+                    menuWin.document.removeEventListener('keydown', onKeyDown, true);
+                    menuWin.removeEventListener('blur', closeMenu);
+                    menuWin.removeEventListener('pagehide', closeMenu);
+                    menuWin = null;
+                }
+            }
+
+            // 右鍵點在「已反白的文字」上時，交還給瀏覽器原生選單，
+            // 保留「反白 HEX → 右鍵 → 複製」的習慣（選單只有兩項，沒有複製）
+            function isOnSelection(x, y) {
+                const win = logPanel.ownerDocument.defaultView || window;
+                const sel = win.getSelection();
+                if (!sel || sel.isCollapsed || sel.rangeCount === 0) return false;
+                return [...sel.getRangeAt(0).getClientRects()].some(r =>
+                    x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+            }
+
+            function openMenu(x, y) {
+                // Clear 只在 LIVE 分頁有效（與 #clearLog 按鈕的停用規則一致）
+                itemClear.classList.toggle('disabled', activeSheetIndex !== -1);
+
+                menu.classList.add('active');
+                // absolute 座標以 logPanel 的 padding box 為基準（扣掉面板位置與邊框），並夾在面板範圍內
+                const pr = logPanel.getBoundingClientRect();
+                const mw = menu.offsetWidth, mh = menu.offsetHeight;
+                const left = Math.max(4, Math.min(x - pr.left - logPanel.clientLeft, logPanel.clientWidth - mw - 4));
+                const top = Math.max(4, Math.min(y - pr.top - logPanel.clientTop, logPanel.clientHeight - mh - 4));
+                menu.style.left = left + 'px';
+                menu.style.top = top + 'px';
+
+                menuWin = logPanel.ownerDocument.defaultView || window;
+                menuWin.document.addEventListener('mousedown', onOutsideDown, true);
+                menuWin.document.addEventListener('keydown', onKeyDown, true);
+                menuWin.addEventListener('blur', closeMenu);
+                menuWin.addEventListener('pagehide', closeMenu);
+            }
+
+            logTerminal.addEventListener('contextmenu', (e) => {
+                if (isOnSelection(e.clientX, e.clientY)) { closeMenu(); return; }
+                e.preventDefault();
+                closeMenu(); // 先收掉舊的（換位置重開）
+                openMenu(e.clientX, e.clientY);
+            });
+            menu.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            itemSave.addEventListener('click', () => {
+                closeMenu();
+                logPanel.querySelector('#saveLog').click();
+            });
+            itemClear.addEventListener('click', () => {
+                if (itemClear.classList.contains('disabled')) return;
+                closeMenu();
+                logPanel.querySelector('#clearLog').click();
+            });
+        })();
 
         // ── Sheet Tab: Import CSV ────────────────────────────────
         function parseCSVLine(line) {
