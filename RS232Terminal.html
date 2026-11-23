@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
-    <title>RS232 Terminal Console V4.0</title>
+    <title>RS232 Terminal Console V4.2</title>
 
     <!-- 🟢 PWA 設定與主題色先期載入 -->
     <link rel="manifest" href="./manifest.json">
@@ -1195,6 +1195,41 @@
             border-radius: var(--radius);
             font-family: inherit;
             box-sizing: border-box;
+        }
+
+        /* [V4.2 2026-11-23] Trigger 延遲送出（從 Trigger Delay Test 版移植）：Send Command 後面的「⏱ ms」欄位；等待送出時亮橘框 */
+        .trig-delay-wrap {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .trigger-delay {
+            width: 62px;
+            height: 22px;
+            font-size: 0.72rem;
+            padding: 0 4px;
+            background: var(--bg2);
+            color: var(--txt0);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-family: 'JetBrains Mono','Consolas',monospace;
+            box-sizing: border-box;
+            text-align: right;
+        }
+            .trigger-delay:focus {
+                border-color: var(--orange);
+                outline: none;
+            }
+            .trigger-delay.input-error {
+                border-color: var(--red);
+            }
+        .trig-delay-wrap.pending .trigger-delay {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 2px rgba(255,169,77,0.45);
+        }
+        .trig-delay-wrap.pending .trig-delay-icon {
+            color: var(--orange);
         }
 
         .terminal-line.note {
@@ -2824,7 +2859,7 @@
             outline-offset: -4px;
         }
         .log-panel.drag-over::after {
-            content: '拖曳 CSV 至此開啟';
+            content: '拖曳檔案至此開啟（自動判斷 LOG／波形／設定檔）';   /* [V4.2 2026-11-23] 原本「拖曳 CSV 至此開啟」 */
             position: absolute;
             inset: 0;
             display: flex;
@@ -3217,7 +3252,8 @@
         </button>
         <div class="conn-tooltip" id="connTooltip"></div>
         <div class="topbar-spacer"></div>
-        <span class="topbar-title">RS232 Terminal Console V4.0</span>
+        <!-- [V4.2 2026-11-23] V4.0 → V4.2（跟 WPF 版統一）：Trigger 下拉 None、Switch 防呆、匯入 20 插槽、關頁前寫回、搜尋整理寫法、CSV 換行、拖曳自動判斷檔案種類 -->
+        <span class="topbar-title">RS232 Terminal Console V4.2</span>
         <div class="topbar-spacer"></div>
         <button class="theme-toggle" id="themeToggleBtn" title="切換深色/淺色模式 (Toggle Theme)">☀️</button>
         <button class="tour-btn" id="tourBtn" title="How to use / 使用說明">?</button>
@@ -3302,7 +3338,8 @@
                         <button class="poll-expand-btn remove-btn" id="triggerCollapseBtn" style="display:none; margin-top:4px;">− Remove Last 5 Triggers</button>
                         <div class="helper-text" style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);color:var(--orange);"
                              title="當接收到的 RX 資料符合設定條件時，系統會自動觸發對應動作！(在 HEX/DEC 模式下，XX 可代表萬用字元進行比對) (Auto trigger when RX meets condition. XX = wildcard)">
-                            💡 Auto Triggers: Execute action automatically when RX meets condition.
+                            💡 Auto Triggers: Execute action automatically when RX meets condition.<br>
+                            ⏱ Delay (ms)：Send Command 收到符合的 RX 後等這麼久才送（0 = 立刻）；等待中又收到同一條會忽略；取消勾選、改條件或觸發 Stop 就停止。(Wait N ms after a matching RX before sending; 0 = immediately.)
                         </div>
                     </div>
 
@@ -3346,15 +3383,15 @@
                             </div>
                             <div class="plotter-right-col">
                                 <div class="plotter-tab-wrapper">
-                                    <button class="tab-scroll-btn" id="plotterTabLeft" title="向左捲動" disabled>‹</button>
+                                    <button class="tab-scroll-btn" id="plotterTabLeft" title="向左捲動 (Scroll left)" disabled>‹</button>
                                     <div class="sheet-tab-bar" id="plotterSheetBar">
                                         <div class="sheet-tab active" id="plotterLiveTab">
                                             <span class="live-dot"></span> LIVE
                                         </div>
                                         <input type="file" id="plotterImportFile" accept=".csv" style="display:none;">
-                                        <button class="sheet-import-btn" id="plotterImportBtn" title="匯入 CSV 顯示歷史波型">＋ Import CSV</button>
+                                        <button class="sheet-import-btn" id="plotterImportBtn" title="匯入 CSV 顯示歷史波型（拖錯種類的檔會自動改開到對的地方）&#10;(Import a Plotter CSV to view past waveforms; other file types are opened in the right place)">＋ Import CSV</button>
                                     </div>
-                                    <button class="tab-scroll-btn" id="plotterTabRight" title="向右捲動" disabled>›</button>
+                                    <button class="tab-scroll-btn" id="plotterTabRight" title="向右捲動 (Scroll right)" disabled>›</button>
                                 </div>
                                 <div class="plotter-canvas-container" id="plotCanvasContainer">
                                     <canvas id="plotCanvas"></canvas>
@@ -3440,7 +3477,7 @@
                             <span class="live-dot"></span> LIVE
                         </div>
                         <input type="file" id="importCsvFile" accept=".csv" style="display:none;">
-                        <button class="sheet-import-btn" id="importCsvBtn" title="匯入 CSV 至新分頁">＋ Import CSV</button>
+                        <button class="sheet-import-btn" id="importCsvBtn" title="匯入 CSV 至新分頁（拖錯種類的檔會自動改開到對的地方）&#10;(Import a LOG CSV as a new sheet; other file types are opened in the right place)">＋ Import CSV</button>
                     </div>
 
                     <div class="log-layout-wrapper">
@@ -5029,14 +5066,15 @@
                     enabled: activeEl.checked,
                     condition: condEl?.value || "",
                     action: actEl?.value || "send",
-                    target: targetEl?.value || "1",
+                    target: targetEl ? (targetEl.value || targetEl.dataset.saved || "") : "",   // [V4.2 2026-11-23] None 匯出成 ""（原本 || "1"，匯入後會變成送 No.1）；指令暫時無效時匯出記住的選擇（同 WPF）
                     fmt: localStorage.getItem(`rs232_trigFmt${i}`) || "hex",
                     remark: document.getElementById(`trigRemark${i}`)?.value || "",
                     expanded: localStorage.getItem(`rs232_trigExpanded${i}`) !== 'false',
                     noteColor: document.getElementById(`trigNoteColor${i}`)?.value || "#c45e0a",
                     noteText: document.getElementById(`trigNoteText${i}`)?.value || "",
                     switchSlot: document.getElementById(`trigSwitchSlot${i}`)?.value || "1",
-                    switchCmd: document.getElementById(`trigSwitchCmd${i}`)?.value || "1"
+                    switchCmd: (() => { const s = document.getElementById(`trigSwitchCmd${i}`); return s ? (s.value || s.dataset.saved || "") : ""; })(),   // [V4.2 2026-11-23] 同上，None 寫 ""、暫時無效時寫記住的選擇
+                    delay: getTriggerDelay(i)   // [V4.2 2026-11-23] Trigger 延遲 ms（跟 WPF 版、Delay Test 版同一個欄位名稱）
                 });
             }
             for (let i = 1; i <= MAX_POLL_SLOTS; i++) {
@@ -5083,9 +5121,16 @@
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (event) => {
+            // [V4.2 2026-11-23] 先自動判斷種類（選到的其實是 LOG 檔或波形檔時改開到對的地方），設定檔才交給 applyConfigText
+            reader.onload = (event) => routeImportText(event.target.result, file.name, 'config');
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        // [V4.2 2026-11-23] 套用設定檔（原本寫在 importFile 的 change 事件裡，抽出來給拖曳自動判斷共用）
+        function applyConfigText(text) {
                 try {
-                    const config = JSON.parse(event.target.result);
+                    const config = JSON.parse(text);
                     if (config.settings) {
                         localStorage.setItem('rs232_baudRate', config.settings.baudRate);
                         localStorage.setItem('rs232_dataBits', config.settings.dataBits);
@@ -5124,7 +5169,10 @@
                         }
                         config.pollingSlots.forEach((s, index) => {
                             const i = index + 1;
-                            if (i > 10) return;
+                            // [V4.2 2026-11-23] 原本 if (i > 10) return; 只讀前 10 個，擴充的 11~20 匯出再匯入會不見。
+                            // 改成讀滿 20 個；11~20 沒勾選也沒選指令就不寫（initPollingSlots 才不會因為有 count 就展開成 20 個）
+                            if (i > MAX_POLL_SLOTS) return;
+                            if (i > DEFAULT_POLL_SLOTS && !(s.active === true || s.active === 'true') && !s.target) return;
                             localStorage.setItem(`rs232_pollActive${i}`, s.active);
                             localStorage.setItem(`rs232_pollTarget${i}`, s.target);
                             localStorage.setItem(`rs232_pollInterval${i}`, s.interval);
@@ -5156,6 +5204,7 @@
                             localStorage.removeItem(`rs232_trigNoteText${i}`);   // 🌟 新增
                             localStorage.removeItem(`rs232_trigSwSlot${i}`);     // 🌟 新增
                             localStorage.removeItem(`rs232_trigSwCmd${i}`);      // 🌟 新增
+                            localStorage.removeItem(`rs232_trigDelay${i}`);      // [V4.2 2026-11-23] 延遲 ms
                         }
 
                         // 2. 寫入 JSON 內的設定
@@ -5177,6 +5226,7 @@
                             if (t.expanded !== undefined) localStorage.setItem(`rs232_trigExpanded${i}`, t.expanded);
                             if (t.switchSlot) localStorage.setItem(`rs232_trigSwSlot${i}`, t.switchSlot);
                             if (t.switchCmd) localStorage.setItem(`rs232_trigSwCmd${i}`, t.switchCmd);
+                            if (t.delay !== undefined) localStorage.setItem(`rs232_trigDelay${i}`, String(Math.max(0, Math.min(600000, parseInt(t.delay, 10) || 0))));   // [V4.2 2026-11-23] 延遲 ms（沒有這欄＝0）
                         });
                     }
                     if (config.plotter) {
@@ -5211,10 +5261,62 @@
                     alert('設定檔匯入成功！頁面將重新載入以套用設定。 (Config imported successfully! Page will reload.)');
                     location.reload();
                 } catch (err) { alert('匯入失敗：無效的 JSON 檔案 (Import failed: Invalid JSON file)'); }
+        }
+
+        // ── [V4.2 2026-11-23] 匯入檔自動判斷種類 ─────────────────────
+        // 工具有三種可以匯入的檔：LOG 檔（LOG 💾 CSV）、波形檔（Data Plotter 匯出）、設定檔（Export 的 .json）。
+        // 不管拖到 LOG 還是波形圖、或按哪個匯入鈕選的檔，都先看「內容」判斷種類，再交給對的匯入；
+        // 放錯地方的自動改開到對的地方並在 LOG 留一行灰字；設定檔不是按 Import 鈕選的會先確認（會覆蓋目前設定並重新載入）。
+        const IMPORT_KIND_NAME = { log: 'LOG 檔 (LOG CSV)', plot: '波形檔 (Data Plotter CSV)', config: '設定檔 (Config JSON)' };
+
+        // 看內容判斷種類：'log'／'plot'／'config'／'unknown'（開頭的 BOM、空白、空行先略過）
+        function detectImportKind(text) {
+            const t = (text || '').replace(/^[﻿\s]+/, '');
+            if (!t) return 'unknown';
+            if (t[0] === '{') return 'config';
+            const first = t.split(/\r\n|\r|\n/, 1)[0];
+            if (first.startsWith('Timestamp,') || /^\[\d{2}:\d{2}:\d{2}\.\d{3}\],/.test(first)) return 'log';
+            if (first.startsWith('Index') && first.includes('CH')) return 'plot';
+            return 'unknown';
+        }
+
+        // 一次讀多個檔，各自判斷（droppedOn＝使用者以為的種類：拖到哪裡、按了哪個鈕）
+        function importFilesAutoDetect(files, droppedOn) {
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (ev) => routeImportText(ev.target.result, file.name, droppedOn);
+                reader.readAsText(file, 'utf-8');
+            });
+        }
+
+        // 依判斷結果交給對的匯入
+        function routeImportText(text, filename, droppedOn) {
+            const kind = detectImportKind(text);
+            const rerouteNote = (dest) => {
+                if (droppedOn !== kind) pushLog([], 'note', new Date(), 0, `[Import] ${filename} 是${IMPORT_KIND_NAME[kind]}，已自動改開到 ${dest}`, '#93a1aa');
             };
-            reader.readAsText(file);
-            e.target.value = '';
-        });
+            if (kind === 'log') {
+                if (isPolling) { alert('輪詢中不能匯入 LOG 檔，請先停止輪詢。\n(Cannot import LOG files while polling.)'); return; }
+                // [V4.2 2026-11-23 修正] 真的開出分頁才留灰字（原本先印再匯入，檔案沒有資料、匯入失敗也會印「已改開到」）
+                const before = importedSheets.length;
+                importCSV(text, filename);
+                if (importedSheets.length > before) rerouteNote('LOG 分頁 (LOG sheet)');
+            } else if (kind === 'plot') {
+                const before = plotterSheets.length;
+                importCSVToPlotter(text, filename);
+                if (plotterSheets.length > before) {   // [V4.2 2026-11-23 修正] 同上：成功才切分頁、留灰字
+                    const plotTabBtn = document.querySelector('.tab-btn[data-target="tab-plotter"]');
+                    if (plotTabBtn && !plotTabBtn.classList.contains('active')) plotTabBtn.click();   // 切到 Data Plotter 才看得到新分頁
+                    rerouteNote('Data Plotter 分頁 (Data Plotter sheet)');
+                }
+            } else if (kind === 'config') {
+                if (isPolling) { alert('輪詢中不能匯入設定檔，請先停止輪詢。\n(Cannot import settings while polling.)'); return; }
+                if (droppedOn !== 'config' && !confirm(`${filename} 是工具的設定檔（指令、輪詢、觸發規則、波形設定）。\n要匯入並覆蓋目前的設定嗎？（頁面會重新載入）\n\n(This is a config file. Import and overwrite current settings?)`)) return;
+                applyConfigText(text);
+            } else {
+                alert(`無法辨識的檔案（不是 LOG 檔、波形檔或設定檔）：\n(Unknown file type:)\n\n${filename}`);
+            }
+        }
 
         logPanelHeader.addEventListener('mousedown', (e) => {
             if (!isFloating || pipWindow || e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
@@ -5604,7 +5706,7 @@
             row.id = `poll-row-${i}`;
             row.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 6px; width: 40px; flex-shrink: 0;">
-                            <input type="checkbox" id="pollActive${i}" class="poll-active-chk" title="啟用此輪詢">
+                            <input type="checkbox" id="pollActive${i}" class="poll-active-chk" title="啟用此輪詢 (Enable this slot)">
                             <span style="font-size: 0.65rem; color: var(--txt2); font-weight: 700;">#${i}</span>
                         </div>
                         <select id="pollTarget${i}" class="poll-target-sel">
@@ -5852,6 +5954,8 @@
 
                 localStorage.removeItem(`rs232_trigSwSlot${i}`);
                 localStorage.removeItem(`rs232_trigSwCmd${i}`);
+                localStorage.removeItem(`rs232_trigDelay${i}`);   // [V4.2 2026-11-23] 延遲 ms
+                cancelTriggerPending(i);                           // [V4.2 2026-11-23] 移除的規則：還沒送出的取消
             }
             currentTriggerCount = DEFAULT_TRIGGERS;
             _updateTriggerButtons();
@@ -5862,6 +5966,12 @@
                 const currentVal = select.value;
                 select.innerHTML = '';
                 let hasValidOptions = false;
+
+                // [V4.2 2026-11-23] 最前面加「-- None --」（值 ""）：新規則預設是 None，看得出還沒選；
+                // 原本沒有 None，預設就是第一個指令，Switch 也可能沒注意就指到別的指令（跟 WPF 版一致）
+                const noneOpt = document.createElement('option');
+                noneOpt.value = ''; noneOpt.innerText = '-- None --';
+                select.appendChild(noneOpt);
 
                 for (let i = 1; i <= currentCommandCount; i++) {
                     const inputEl = document.getElementById(`sendInput${i}`);
@@ -5875,25 +5985,20 @@
                     }
                 }
 
-                if (currentVal && Array.from(select.options).some(opt => opt.value === currentVal)) {
+                // [V4.2 2026-11-23 修正] 原本選的指令「暫時」無效（例如把那列清空準備重打）時：畫面顯示 None，
+                // 但把原本的選擇記在 dataset.saved、localStorage 也不改；那列恢復有效就自動選回來（跟 Polling 插槽、WPF 版一樣）。
+                // 原本這裡會改選第一個指令（V4.2 初版改成 None）並寫進 localStorage，原本的選擇就永遠不見了。
+                // 使用者自己在下拉選單選的（包括選 None）會在 change 事件裡清掉 dataset.saved，不會被這裡選回去。
+                const hasOpt = v => Array.from(select.options).some(opt => opt.value === v);
+                const remembered = select.dataset.saved || currentVal;
+                if (currentVal && hasOpt(currentVal)) {
                     select.value = currentVal;
-                } else if (hasValidOptions) {
-                    // 優先讀取 dataset.saved (適用於第一次載入時)
-                    if (select.dataset.saved && Array.from(select.options).some(opt => opt.value === select.dataset.saved)) {
-                        select.value = select.dataset.saved;
-                        delete select.dataset.saved;
-                    } else {
-                        select.value = select.options[0].value;
-                    }
-
-                    // 🌟 聰明的儲存分流：區分是原本的 Send 還是新的 Switch
-                    const indexStr = select.id.match(/\d+$/);
-                    const index = indexStr ? indexStr[0] : '1';
-                    if (select.id.startsWith('triggerTarget')) {
-                        localStorage.setItem(`rs232_trigTarget${index}`, select.value);
-                    } else if (select.id.startsWith('trigSwitchCmd')) {
-                        localStorage.setItem(`rs232_trigSwCmd${index}`, select.value);
-                    }
+                } else if (remembered && hasOpt(remembered)) {
+                    select.value = remembered;
+                    delete select.dataset.saved;
+                } else {
+                    select.value = '';
+                    if (remembered) select.dataset.saved = remembered;
                 }
             });
         }
@@ -5922,7 +6027,7 @@
             const leftControls = document.createElement('div');
             leftControls.className = 'trig-left-controls';
             leftControls.innerHTML = `
-                <label class="trigger-active-label" title="啟用/停用">
+                <label class="trigger-active-label" title="啟用/停用 (Enable/Disable)">
                     <input type="checkbox" id="triggerActive${index}">
                 </label>
                 <select class="cmd-fmt-select" id="triggerFmt${index}">
@@ -5957,6 +6062,11 @@
                 <span class="trig-brace">{</span>
                 <select id="triggerAction${index}" class="trigger-action-select"></select>
                 <select id="triggerTarget${index}" class="trigger-target-select"></select>
+                <span class="trig-delay-wrap" id="trigDelayWrap${index}" title="Delay：收到符合條件的 RX（封包收完、過了 RX Timeout 之後）再等這麼多 ms 才送出；0 = 立刻送。等待中又收到同一條的 RX 會忽略，避免重複送出。取消勾選、改條件或觸發 Stop 都會停掉還沒送出的。&#10;(Wait this many ms after a matching RX before sending; 0 = send at once. Matches during the wait are ignored. Unchecking, editing the condition or a Stop trigger cancels the pending send.)">
+                    <span class="trig-sub-label trig-delay-icon">⏱</span>
+                    <input type="number" id="triggerDelay${index}" class="trigger-delay" min="0" max="600000" step="50" value="0">
+                    <span class="trig-sub-label">ms</span>
+                </span>
                 <span class="trig-brace" id="trig-close-brace-${index}">}</span>
             `;
             wrapper.appendChild(actionLine);
@@ -6003,6 +6113,8 @@
             const targetEl   = document.getElementById(`triggerTarget${index}`);
             const activeEl   = document.getElementById(`triggerActive${index}`);
             const closeBrace = document.getElementById(`trig-close-brace-${index}`);
+            const delayWrap  = document.getElementById(`trigDelayWrap${index}`);   // [V4.2 2026-11-23] 延遲欄位（只有 Send Command 才顯示）
+            const delayEl    = document.getElementById(`triggerDelay${index}`);
 
             // action 選項
             [['send','Send Command'],['note','Show Note in Log'],
@@ -6013,6 +6125,7 @@
             function syncSubRows() {
                 const val = actEl.value;
                 targetEl.style.visibility = val === 'send' ? 'visible' : 'hidden';
+                delayWrap.style.display   = val === 'send' ? 'flex' : 'none';   // [V4.2 2026-11-23] 延遲只對 Send Command 有意義
                 const hasSubRow = val === 'note' || val === 'switch';
                 noteSubLine.style.display   = val === 'note'   ? 'flex' : 'none';
                 switchSubLine.style.display = val === 'switch' ? 'flex' : 'none';
@@ -6021,6 +6134,7 @@
 
             actEl.addEventListener('change', () => {
                 localStorage.setItem(`rs232_trigAct${index}`, actEl.value);
+                if (actEl.value !== 'send') cancelTriggerPending(index);   // [V4.2 2026-11-23] 改成別的動作：還沒送出的取消
                 syncSubRows();
             });
             function setActionVisible(visible) {
@@ -6035,10 +6149,12 @@
 
             activeEl.addEventListener('change', () => {
                 localStorage.setItem(`rs232_trigActive${index}`, activeEl.checked);
+                if (!activeEl.checked) cancelTriggerPending(index);   // [V4.2 2026-11-23] 取消勾選＝停掉還沒送出的（用來結束迴圈）
                 outerRow.classList.toggle('inactive', !activeEl.checked);
                 setActionVisible(activeEl.checked);
             });
-            targetEl.addEventListener('change', () => localStorage.setItem(`rs232_trigTarget${index}`, targetEl.value));
+            // [V4.2 2026-11-23] 使用者自己選的：清掉「暫時無效時記住的選擇」（見 updateTriggerTargetOptions），不然會被選回去
+            targetEl.addEventListener('change', () => { delete targetEl.dataset.saved; localStorage.setItem(`rs232_trigTarget${index}`, targetEl.value); });
 
             // 備註
             const remarkEl = document.getElementById(`trigRemark${index}`);
@@ -6051,6 +6167,7 @@
             fmtSelEl.value = trigFmt;
             fmtSelEl.addEventListener('change', () => {
                 localStorage.setItem(`rs232_trigFmt${index}`, fmtSelEl.value);
+                cancelTriggerPending(index);   // [V4.2 2026-11-23] 改格式：還在倒數的取消
                 condEl.placeholder = getTriggerPlaceholder(fmtSelEl.value);
                 if (condEl.value.trim()) validateTrigCond(); else condEl.classList.remove('input-error');
             });
@@ -6073,7 +6190,7 @@
                 else condEl.classList.add('input-error');
             }
             condEl.addEventListener('blur', validateTrigCond);
-            condEl.addEventListener('input', () => condEl.classList.remove('input-error'));
+            condEl.addEventListener('input', () => { condEl.classList.remove('input-error'); cancelTriggerPending(index); });   // [V4.2 2026-11-23] 改條件：還在倒數的取消
 
             // Note 子行
             const noteColorEl = document.getElementById(`trigNoteColor${index}`);
@@ -6093,7 +6210,7 @@
             if (savedSlot)  slotEl.value = savedSlot;
             if (savedSwCmd) swCmdEl.dataset.saved = savedSwCmd;
             slotEl.addEventListener('change', () => localStorage.setItem(`rs232_trigSwSlot${index}`, slotEl.value));
-            swCmdEl.addEventListener('change', () => localStorage.setItem(`rs232_trigSwCmd${index}`,  swCmdEl.value));
+            swCmdEl.addEventListener('change', () => { delete swCmdEl.dataset.saved; localStorage.setItem(`rs232_trigSwCmd${index}`,  swCmdEl.value); });   // [V4.2 2026-11-23] 同上
 
             // 還原 localStorage
             const sAct = localStorage.getItem(`rs232_trigActive${index}`);
@@ -6104,11 +6221,88 @@
             const savedTarget = localStorage.getItem(`rs232_trigTarget${index}`);
             if (savedTarget) targetEl.dataset.saved = savedTarget;
 
+            // [V4.2 2026-11-23] Delay (ms)：還原與存檔；0～600000 的整數，空白當 0，不合法就亮紅框、不存。改了數字也取消還在倒數的那一次
+            delayEl.value = localStorage.getItem(`rs232_trigDelay${index}`) || '0';
+            function readTrigDelayInput() {
+                const raw = delayEl.value.trim();
+                const v = raw === '' ? 0 : Number(raw);
+                return (Number.isInteger(v) && v >= 0 && v <= 600000) ? v : null;
+            }
+            delayEl.addEventListener('input', () => {
+                const v = readTrigDelayInput();
+                delayEl.classList.toggle('input-error', v === null);
+                if (v !== null) localStorage.setItem(`rs232_trigDelay${index}`, String(v));
+                cancelTriggerPending(index);
+            });
+            delayEl.addEventListener('change', () => {
+                const v = readTrigDelayInput();
+                if (v !== null) { delayEl.value = String(v); delayEl.classList.remove('input-error'); }
+            });
+
             // 最後統一套用展開/收合狀態
             setActionVisible(activeEl.checked);
         }
 
+        // ── [V4.2 2026-11-23] Trigger 延遲送出（從 Trigger Delay Test 版移植，跟 WPF 版同樣規則）────────
+        // Send Command 動作可以設 Delay (ms)：收到符合的 RX 後等 N ms 才送出（0 = 立刻，跟原本一樣）。
+        // 同一條規則在等待中又命中 → 忽略（每條同時只會有一個待送），所以 TX → RX → 等 N ms → TX 的迴圈不會越滾越多。
+        // 取消時機：取消勾選、改成別的動作、改條件／格式／延遲毫秒數、移除這一條、斷線、任何一條觸發 Stop（全部取消）。
+        const triggerPendingTimers = {};   // 規則編號 -> setTimeout 的 id
+
+        // 第 i 條的延遲毫秒數（不合法或 0 → 0＝立刻送）
+        function getTriggerDelay(i) {
+            const el = document.getElementById(`triggerDelay${i}`);
+            const v = el ? Number(el.value) : 0;
+            return (Number.isInteger(v) && v > 0) ? Math.min(v, 600000) : 0;
+        }
+
+        // 原本的送出方式：Polling 中就排進插隊佇列，否則立刻送
+        function fireTriggerSend(targetCmd) {
+            if (isPolling) {
+                manualSendQueue.push(targetCmd);
+                updateQueueButtonState(targetCmd);
+            } else {
+                sendCommand(targetCmd);
+            }
+        }
+
+        // 等待中：延遲欄外框亮橘色
+        function setTriggerPendingUi(i, on) {
+            const wrap = document.getElementById(`trigDelayWrap${i}`);
+            if (wrap) wrap.classList.toggle('pending', on);
+        }
+
+        // 取消第 i 條還沒送出的
+        function cancelTriggerPending(i) {
+            if (triggerPendingTimers[i]) { clearTimeout(triggerPendingTimers[i]); delete triggerPendingTimers[i]; }
+            setTriggerPendingUi(i, false);
+        }
+
+        // 取消全部還沒送出的（斷線、Stop 動作）
+        function cancelAllTriggerPending() {
+            Object.keys(triggerPendingTimers).forEach(k => cancelTriggerPending(k));
+        }
+
+        // 排一次延遲送出；時間到再確認還啟用、還是 Send、還連線才送
+        function scheduleTriggerSend(i, targetCmd, delayMs) {
+            if (triggerPendingTimers[i]) return;   // 等待中又命中同一條：忽略，避免重複送出
+            setTriggerPendingUi(i, true);
+            triggerPendingTimers[i] = setTimeout(() => {
+                delete triggerPendingTimers[i];
+                setTriggerPendingUi(i, false);
+                const activeEl = document.getElementById(`triggerActive${i}`);
+                const actEl = document.getElementById(`triggerAction${i}`);
+                if (!activeEl || !activeEl.checked || !actEl || actEl.value !== 'send') return;   // 等待期間被停用或改了動作
+                if (!port || !port.writable) return;   // 等待期間斷線：不送
+                fireTriggerSend(targetCmd);
+            }, delayMs);
+        }
+
+        // [V4.2 2026-11-23] 已經在 LOG 提示過「Switch 略過」的規則：{ 規則編號: "插槽|指令" }，同樣的設定不重複提示（每包 RX 都會再觸發）
+        const switchSkipNoted = {};
+
         function evaluateAutoTriggers(rxBytesArray) {
+            let stopMatched = false;   // [V4.2 2026-11-23] 這一包有觸發 Stop → 比對完全部規則後取消所有延遲送出
             try {
                 for (let i = 1; i <= MAX_TRIGGERS; i++) {
                     const activeEl = document.getElementById(`triggerActive${i}`);
@@ -6123,16 +6317,28 @@
                         if (actEl.value === 'send') {
                             const targetCmd = parseInt(document.getElementById(`triggerTarget${i}`).value);
                             if (!isNaN(targetCmd)) {
-                                if (isPolling) {
-                                    manualSendQueue.push(targetCmd);
-                                    updateQueueButtonState(targetCmd);
-                                } else {
-                                    sendCommand(targetCmd);
-                                }
+                                // [V4.2 2026-11-23] 有設 Delay 就等一下再送；0 = 立刻（原本的行為）
+                                const delayMs = getTriggerDelay(i);
+                                if (delayMs > 0) scheduleTriggerSend(i, targetCmd, delayMs);
+                                else fireTriggerSend(targetCmd);
                             }
                         } else if (actEl.value === 'switch') {
                             const slotIdx = document.getElementById(`trigSwitchSlot${i}`).value;
                             const newCmdIdx = document.getElementById(`trigSwitchCmd${i}`).value;
+
+                            // [V4.2 2026-11-23] 要換成的指令是 None、空白或格式錯 → 略過（不改插槽），LOG 提示一次。
+                            // 原本會把插槽改成無效指令，下一拍輪詢跳「Slot N 發送失敗」並整個停掉。
+                            const swIdx = parseInt(newCmdIdx);
+                            const swInput = document.getElementById(`sendInput${swIdx}`);
+                            if (isNaN(swIdx) || !swInput || swInput.value.trim() === '' || !inputValidity[swIdx]) {
+                                const skipKey = `${slotIdx}|${newCmdIdx}`;
+                                if (switchSkipNoted[i] !== skipKey) {
+                                    switchSkipNoted[i] = skipKey;
+                                    pushLog([], 'note', new Date(), 0, `[Trigger ${i}] Switch 略過：目標指令是 None 或無效 (Switch skipped: target command is None or invalid)`, '#c45e0a');
+                                }
+                                continue;
+                            }
+                            delete switchSkipNoted[i];
 
                             // 1. 修改 UI 畫面上的 Polling Slot 選擇 (即使沒在跑也要改)
                             const pollTargetSelect = document.getElementById(`pollTarget${slotIdx}`);
@@ -6153,6 +6359,7 @@
                             }
                         } else if (actEl.value === 'stop') {
                             if (isPolling) stopPolling();
+                            stopMatched = true;   // [V4.2 2026-11-23]
                             const modal = document.getElementById('alertModal');
                             document.getElementById('alertMsgText').innerText = `Condition matched: ${condStr}`;
                             modal.classList.add('active');
@@ -6175,6 +6382,9 @@
             } catch (e) {
                 console.error("Trigger evaluation error (likely bad data):", e);
             }
+            // [V4.2 2026-11-23] Stop 只停 Auto Polling 不夠：Trigger 自己組成的「收到 → 延遲 → 送」循環也要停，
+            // 不然警告視窗開著、後面還在一直送。在比對完才取消，同一包裡排在 Stop 後面剛排進去的也一起取消。
+            if (stopMatched) cancelAllTriggerPending();
         }
 
         function loadSavedSettings() {
@@ -6480,7 +6690,7 @@
                 const file = e.target.files[0];
                 if (!file) return;
                 const reader = new FileReader();
-                reader.onload = (ev) => importCSVToPlotter(ev.target.result, file.name);
+                reader.onload = (ev) => routeImportText(ev.target.result, file.name, 'plot');   // [V4.2 2026-11-23] 先自動判斷種類
                 reader.readAsText(file, 'utf-8');
             });
             const plotCanvasEl = document.getElementById('plotCanvasContainer');
@@ -6497,11 +6707,10 @@
             plotCanvasEl.addEventListener('drop', (e) => {
                 e.preventDefault();
                 plotCanvasEl.classList.remove('drag-over');
-                const file = [...e.dataTransfer.files].find(f => f.name.toLowerCase().endsWith('.csv'));
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => importCSVToPlotter(ev.target.result, file.name);
-                reader.readAsText(file, 'utf-8');
+                // [V4.2 2026-11-23] 收 .csv 與 .json，先自動判斷種類：拖到這裡的是 LOG 檔或設定檔會改開到對的地方
+                const files = [...e.dataTransfer.files].filter(f => /\.(csv|json)$/i.test(f.name));
+                if (files.length === 0) return;
+                importFilesAutoDetect(files, 'plot');
             });
 
             // ── Quick Send 側邊欄 ──
@@ -6881,6 +7090,15 @@
 
         function formatTimestamp(dateObj) { return dateObj.toTimeString().split(' ')[0] + '.' + dateObj.getMilliseconds().toString().padStart(3, '0'); }
 
+        // [V4.2 2026-11-23] 比對條件的一個片段（已轉大寫）整理成封包文字的寫法；XX 與看不懂的片段原樣回傳
+        //   HEX：去掉開頭的 0X，1~2 位補成兩位；DEC：純數字去掉前導 0
+        function normalizeMatchToken(token, format) {
+            if (token === 'XX') return token;
+            if (format === 'dec') return /^[0-9]{1,5}$/.test(token) ? String(parseInt(token, 10)) : token;
+            const h = (token.length > 2 && token.startsWith('0X')) ? token.slice(2) : token;
+            return /^[0-9A-F]{1,2}$/.test(h) ? h.padStart(2, '0') : token;
+        }
+
         function checkPacketMatch(bytesArray, filterString, format = 'hex') {
             if (!filterString) return false;
 
@@ -6889,7 +7107,9 @@
                 return asciiStr.includes(filterString);
             }
 
-            const pattern = filterString.trim().toUpperCase().split(/\s+/);
+            // [V4.2 2026-11-23] 每個片段先整理成封包的寫法再比（HEX "A"、"0x0A" → "0A"；DEC "05" → "5"）。
+            // 原本直接比字串，這些寫法永遠找不到也不會報錯；LOG 搜尋與 Auto Triggers 條件都走這裡（跟 WPF 版一致）
+            const pattern = filterString.trim().toUpperCase().split(/\s+/).map(t => normalizeMatchToken(t, format));
             if (pattern.length === 0 || pattern[0] === "") return false;
 
             const strArray = Array.from(bytesArray).map(b => {
@@ -7088,6 +7308,7 @@
 
                 keepReading = false;
                 if (isPolling) stopPolling();
+                cancelAllTriggerPending();   // [V4.2 2026-11-23] 斷線：Trigger 還在倒數的延遲送出全部取消
 
                 txQueue = [];
                 txWorkerRunning = false;
@@ -7552,11 +7773,28 @@
                 return tokens.map(t => parseInt(t, 16));
             if (tokens.length > 0 && tokens.every(t => /^\d+$/.test(t) && parseInt(t) <= 255))
                 return tokens.map(t => parseInt(t, 10));
-            return Array.from(s).map(c => c.charCodeAt(0));
+            return Array.from(str).map(c => c.charCodeAt(0));   // [V4.2 2026-11-23] ASCII 用原始文字（原本用 trim 過的 s，前後空白與 \r\n 會被吃掉）
+        }
+
+        // [V4.2 2026-11-23] 整份 CSV 切成一筆一筆的紀錄：雙引號裡的換行是欄位內容，不算換一筆（\r\n、\n、\r 都當換行）。
+        // 原本先按換行切，ASCII 格式存的封包只要有 \r\n 就被切開：只留換行前那段，後面的內容與換行字元都不見。
+        function splitCSVRecords(text) {
+            const records = [];
+            let cur = '', inQuote = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (ch === '"') { inQuote = !inQuote; cur += ch; }
+                else if ((ch === '\n' || ch === '\r') && !inQuote) {
+                    if (ch === '\r' && text[i + 1] === '\n') i++;
+                    records.push(cur); cur = '';
+                } else { cur += ch; }
+            }
+            if (cur.length > 0) records.push(cur);
+            return records;
         }
 
         function importCSV(csvText, filename) {
-            const lines = csvText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+            const lines = splitCSVRecords(csvText);   // [V4.2 2026-11-23] 原本 replace + split('\n')，雙引號裡的換行也被切開
             const dataRows = lines.filter(l => l.trim() && !l.startsWith('Timestamp'));
             if (dataRows.length === 0) { alert('找不到資料，請確認格式是否正確。'); return; }
 
@@ -7565,7 +7803,7 @@
                 const cols = parseCSVLine(line);
                 if (cols.length < 4) return;
                 const [tsStr, dirStr, deltaStr, ...payloadParts] = cols;
-                const payloadRaw = payloadParts.join(',').trim();
+                const payloadRaw = payloadParts.join(',');   // [V4.2 2026-11-23] 不再 trim：ASCII 的前後空白、\r\n 是資料（HEX/DEC 在 parsePayloadToBytes 裡另外去空白）
                 const bytes = parsePayloadToBytes(payloadRaw);
                 const tsMatch = tsStr.match(/(\d{2}):(\d{2}):(\d{2})\.(\d{3})/);
                 const ts = new Date();
@@ -7657,15 +7895,17 @@
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (ev) => importCSV(ev.target.result, file.name);
+            reader.onload = (ev) => routeImportText(ev.target.result, file.name, 'log');   // [V4.2 2026-11-23] 先自動判斷種類
             reader.readAsText(file, 'utf-8');
         });
 
         // ── 拖曳 CSV 到 LOG 視窗直接開啟 ────────────────────────
+        // [V4.2 2026-11-23] 也收 .json；放下後自動判斷是 LOG 檔、波形檔還是設定檔
         const logPanelEl = document.getElementById('logPanel');
 
         logPanelEl.addEventListener('dragover', (e) => {
-            const hasCSV = [...e.dataTransfer.items].some(i => i.kind === 'file' && (i.type === 'text/csv' || i.type === '' ));
+            // [V4.2 2026-11-23] 只要是檔案就允許拖進來（.json 的類型是 application/json；有裝 Excel 的電腦 .csv 常是 application/vnd.ms-excel），放下時再看副檔名與內容
+            const hasCSV = [...e.dataTransfer.items].some(i => i.kind === 'file');
             if (!hasCSV) return;
             e.preventDefault();
             e.dataTransfer.dropEffect = 'copy';
@@ -7681,11 +7921,16 @@
         logPanelEl.addEventListener('drop', (e) => {
             e.preventDefault();
             logPanelEl.classList.remove('drag-over');
-            const files = [...e.dataTransfer.files].filter(f => f.name.toLowerCase().endsWith('.csv'));
-            files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (ev) => importCSV(ev.target.result, file.name);
-                reader.readAsText(file, 'utf-8');
+            const files = [...e.dataTransfer.files].filter(f => /\.(csv|json)$/i.test(f.name));   // [V4.2 2026-11-23] 多收 .json
+            if (files.length > 0) importFilesAutoDetect(files, 'log');   // [V4.2 2026-11-23] 先自動判斷種類
+        });
+
+        // [V4.2 2026-11-23] 關閉／重新整理頁面前，讓游標還停在裡面的輸入框先觸發 change（Interval、Count、搜尋欄這些是 change 才存），
+        // 不然改了還沒點出去的值不會存到（LOG 彈出成子母畫面時，那個視窗裡的輸入框也一樣處理）
+        window.addEventListener('pagehide', () => {
+            [document, pipWindow ? pipWindow.document : null].forEach(doc => {
+                const el = doc ? doc.activeElement : null;
+                if (el && el !== doc.body && typeof el.blur === 'function') el.blur();
             });
         });
 
@@ -7932,7 +8177,7 @@
 
     <!-- ── Quick Send 懸浮側邊欄 ── -->
     <div class="qs-wrap" id="qsWrap">
-        <div class="qs-tab" id="qsTab" title="快速送指令">
+        <div class="qs-tab" id="qsTab" title="快速送指令 (Quick send)">
             <span class="qs-arrow">▶</span>
             <span>S</span>
             <span>E</span>

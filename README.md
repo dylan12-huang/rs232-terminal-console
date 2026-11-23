@@ -1,4 +1,4 @@
-# RS232 Terminal Console V4.0
+# RS232 Terminal Console V4.2
 
 一個純前端、透過瀏覽器 **Web Serial API** 直接與序列埠裝置通訊的 RS232 終端機工具，不需安裝任何軟體。
 A browser-based RS232 terminal that talks to serial devices directly via the **Web Serial API** — no installation required.

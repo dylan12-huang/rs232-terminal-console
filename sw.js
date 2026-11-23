@@ -1,4 +1,5 @@
-const CACHE_NAME = 'rs232-v4.1.0';
+// [V4.2 2026-11-23] 改名讓已安裝的 PWA 丟掉舊快取、抓新版的 HTML（這個 Service Worker 是快取優先，不改名會一直用舊檔）
+const CACHE_NAME = 'rs232-v4.2.0';
 const ASSETS_TO_CACHE = [
     './index.html',
     './RS232Terminal.html',
