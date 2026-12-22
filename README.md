@@ -6,12 +6,20 @@ A browser-based RS232 terminal that talks to serial devices directly via the **W
 🔗 **線上使用 / Live Demo**（會先看到選擇畫面，可挑選要開啟的介面風格 / a chooser page lets you pick a UI style）
 https://dylan12-huang.github.io/rs232-terminal-console/
 
+📱 **Android 手機版下載 / Android APK Download**（免登入 / no sign-in needed）
+https://github.com/dylan12-huang/rs232-terminal-console/releases/latest
+
 ---
 
 ## 需求 / Requirements
 
+**電腦版 / Desktop**
 - 瀏覽器需為 **Chrome 89+** 或 **Edge 89+**（Web Serial API 限制，Firefox / Safari 不支援）
 - Requires **Chrome 89+** or **Edge 89+** (Web Serial API is not supported by Firefox or Safari)
+
+**Android 手機版 / Android**
+- **Android 7.0 以上**、手機支援 USB OTG，並準備 OTG 轉接頭與 USB 轉序列埠線
+- **Android 7.0+**, a phone with USB OTG support, an OTG adapter, and a USB-to-serial cable
 
 ---
 
@@ -59,13 +67,33 @@ After the tool is updated, simply **fully close and reopen** the app (not just s
 
 ## Android 手機版（APK）/ Android App (APK)
 
-提供原生 Android APK（內嵌 Style 2 介面與 USB OTG 序列埠驅動），**免 Root、不需依賴手機瀏覽器的 Web Serial 支援**：
+Android App，內嵌 Style 2 介面與 USB OTG 序列埠驅動，**免 Root、不需依賴手機瀏覽器的 Web Serial 支援**。
+An Android app that bundles the Style 2 UI with USB OTG serial drivers — **no root, and no Web Serial support needed in the phone's browser**.
 
-- **多晶片驅動支援**：內建 Prolific（PL2303 / PL2303G / HXN / ATEN UC232）、FTDI、Silicon Labs CP210x、WCH（CH340 / CH341 / CH343 / CH9102）、USB CDC-ACM、GSM Modem、ChromeOS CCD，並支援在連線視窗**手動指定 Driver**、多埠通道（Port 0–3）與 DTR / RTS 訊號控制。
-- **手機實戰優化**：固定橫向沉浸全螢幕（支援左右 180° 翻轉配合 OTG 接線）、連線時背景常駐保護（切回首頁自動暫停 Polling 並取消 Trigger 延遲送出，保留 RX 記錄）、注音符號全形自動轉半形（排除中文備註欄），並支援 CSV / JSON 匯出與匯入。
-- **下載方式 / Download**：前往本專案的 [Actions → Build Android APK](https://github.com/dylan12-huang/rs232-terminal-console/actions/workflows/build-apk.yml)，點選最新一筆綠色勾選的執行紀錄，於頁面底部 **Artifacts** 下載解壓安裝。
+### 下載與安裝 / Download & Install
 
-*(部分 Android 手機如 OPPO / Vivo / OnePlus / Realme 使用前需先於系統「設定 → 其他設定 → OTG 連接」開啟供電。)*
+1. 到 [Releases](https://github.com/dylan12-huang/rs232-terminal-console/releases/latest) 下載 `RS232-Terminal-Console-vX.X.X.apk` / Download the `.apk` from [Releases](https://github.com/dylan12-huang/rs232-terminal-console/releases/latest)
+2. 在手機上點開檔案；若系統阻擋，請允許該瀏覽器或檔案管理員「安裝未知應用程式」/ Open the file on your phone. If Android blocks it, allow your browser or file manager to "Install unknown apps"
+3. 用 OTG 轉接頭接上 USB 轉序列埠線，開啟 App 後點連線，並允許 USB 存取 / Plug in the USB-to-serial cable through an OTG adapter, open the app, tap Connect, and allow USB access
+
+更新時直接安裝新版 APK 即可，不需先移除舊版。
+To update, just install the newer APK over the existing one.
+
+> 部分手機（如 OPPO / Vivo / OnePlus / Realme）需先在系統設定中開啟「OTG 連接」，選單位置依機型而異。
+> Some phones (e.g. OPPO / Vivo / OnePlus / Realme) require turning on "OTG connection" in system settings first; the menu location varies by model.
+
+### 支援晶片 / Supported Chips
+
+Prolific（PL2303 / PL2303G / HXN / ATEN UC232）、FTDI、Silicon Labs CP210x、WCH（CH340 / CH341 / CH343 / CH9102）、USB CDC-ACM、GSM Modem、ChromeOS CCD。
+可在連線視窗手動指定 Driver、選擇多埠通道（Port 0–3），以及控制 DTR / RTS。
+In the connection dialog you can also pick a driver manually, choose a channel on multi-port adapters (Port 0–3), and control DTR / RTS.
+
+### 手機版特性 / Mobile Behavior
+
+- 固定橫向全螢幕，可左右 180° 翻轉以配合接線方向 / Full-screen landscape that flips 180° to suit the cable direction
+- 切到背景時自動停止 Polling，也不送出 Trigger 指令，RX 仍持續記錄；回到 App 後需手動重新開始 Polling / Going to the background stops polling and blocks trigger sends while RX keeps logging; restart polling manually when you return
+- 全形英數與符號自動轉半形（備註欄除外）/ Full-width characters are converted to half-width automatically (except in note fields)
+- 支援 CSV / JSON 匯出與匯入 / CSV and JSON export and import
 
 ---
 

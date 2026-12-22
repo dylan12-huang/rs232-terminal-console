@@ -69,6 +69,13 @@
         .card.style2 .swatch {
             background: linear-gradient(90deg, #39ff6a, #8be9fd);
         }
+        /* [2026-12-22 dylan12] Android APK 下載卡片：橫跨兩欄，連到 GitHub 最新 Release */
+        .card.android { grid-column: 1 / -1; }
+        .card.android:hover {
+            border-color: #6fb3cf;
+            box-shadow: 0 0 20px rgba(111,179,207,0.15);
+        }
+        .card.android .swatch { background: linear-gradient(90deg, #6fb3cf, #8be9fd); }
         .card h2 {
             font-size: 1.15rem;
             font-weight: 700;
@@ -96,6 +103,7 @@
             text-transform: uppercase;
         }
         .card.style2 .open { color: #39ff6a; }
+        .card.android h2, .card.android .open { color: #6fb3cf; }
         .card .open::after { content: ' →'; }
         .hint {
             margin-top: 34px;
@@ -135,6 +143,14 @@
                 <div class="en">Dark + Neon Green</div>
                 <p>深色底配霓虹綠強調色，另一種視覺風格，功能完全相同。<br>Dark theme with neon green accents — same features, different look.</p>
                 <span class="open">Open / 開啟</span>
+            </a>
+            <!-- [2026-12-22 dylan12] 讓從網址進來的人找得到手機版 -->
+            <a class="card android" href="https://github.com/dylan12-huang/rs232-terminal-console/releases/latest">
+                <div class="swatch"></div>
+                <h2>Android 手機版 · APK</h2>
+                <div class="en">Android 7.0+ · USB OTG</div>
+                <p>用 OTG 轉接頭接上 USB 轉序列埠線，在手機上直接收發，免 Root。<br>Plug a USB-to-serial cable into your phone through an OTG adapter — no root required.</p>
+                <span class="open">Download / 下載</span>
             </a>
         </div>
         <div class="hint">
