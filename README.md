@@ -57,6 +57,18 @@ After the tool is updated, simply **fully close and reopen** the app (not just s
 
 ---
 
+## Android 手機版（APK）/ Android App (APK)
+
+提供原生 Android APK（內嵌 Style 2 介面與 USB OTG 序列埠驅動），**免 Root、不需依賴手機瀏覽器的 Web Serial 支援**：
+
+- **多晶片驅動支援**：內建 Prolific（PL2303 / PL2303G / HXN / ATEN UC232）、FTDI、Silicon Labs CP210x、WCH（CH340 / CH341 / CH343 / CH9102）、USB CDC-ACM、GSM Modem、ChromeOS CCD，並支援在連線視窗**手動指定 Driver**、多埠通道（Port 0–3）與 DTR / RTS 訊號控制。
+- **手機實戰優化**：固定橫向沉浸全螢幕（支援左右 180° 翻轉配合 OTG 接線）、連線時背景常駐保護（切回首頁自動暫停 Polling 並取消 Trigger 延遲送出，保留 RX 記錄）、注音符號全形自動轉半形（排除中文備註欄），並支援 CSV / JSON 匯出與匯入。
+- **下載方式 / Download**：前往本專案的 [Actions → Build Android APK](https://github.com/dylan12-huang/rs232-terminal-console/actions/workflows/build-apk.yml)，點選最新一筆綠色勾選的執行紀錄，於頁面底部 **Artifacts** 下載解壓安裝。
+
+*(部分 Android 手機如 OPPO / Vivo / OnePlus / Realme 使用前需先於系統「設定 → 其他設定 → OTG 連接」開啟供電。)*
+
+---
+
 ## 本機離線使用 / Run Locally (Offline)
 
 也可以下載整個資料夾，執行對應腳本啟動本機伺服器：
