@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ATEN International (UC232A / UC232B / UC2322 / UC2324 - Prolific inside) -->
+    <usb-device vendor-id="1367" />
+    <!-- Prolific Technology Inc. (PL2303 / PL2303G / PL2303HXN) -->
+    <usb-device vendor-id="1659" />
+    <!-- FTDI (FT232R / FT232H / FT2232 / FT4232 / FT230X / FT231X) -->
+    <usb-device vendor-id="1027" />
+    <!-- Silicon Labs (CP2102 / CP2104 / CP2105 / CP2108 / CP2102N) -->
+    <usb-device vendor-id="4292" />
+    <!-- QinHeng Electronics / WCH (CH340 / CH341 / CH343 / CH9102) -->
+    <usb-device vendor-id="6790" />
+    <!-- Standard USB CDC-ACM (class 2, subclass 2) -->
+    <usb-device class="2" subclass="2" />
+    <!-- Nordic Semiconductor / Espressif / STMicroelectronics / Arduino -->
+    <usb-device vendor-id="6421" />
+    <usb-device vendor-id="12346" />
+    <usb-device vendor-id="1155" />
+    <usb-device vendor-id="9025" />
+</resources>
